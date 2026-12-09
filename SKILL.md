@@ -617,7 +617,7 @@ the `.bare` source.
 | `markdownParser.bare` | Markdown text → Markdown model | `markdownParse` |
 | `markdownString.bare` | Markdown model → Markdown text | `markdownToString` |
 | `markdownElements.bare` | Markdown model → element model | `markdownElements`, `markdownElementsAsync` |
-| `markdownUp.bare` | Stub implementations of the MarkdownUp runtime functions. **Loaded automatically by `bare -m` / `-l`; never `include` it yourself** — see Section 4. | `markdownPrint`, `elementModelRender`, `documentSetTitle`, `documentInputValue`, `documentURL`, `documentSetFocus`, `documentSetKeyDown`, `documentSetReset`, `documentFontSize`, `windowWidth`, `windowHeight`, `windowKeyState`, `windowPlaySound`, `windowSetLocation`, `windowSetResize`, `windowSetTimeout`, `windowURLObject`, `windowClipboardRead`, `windowClipboardWrite`, `localStorageGet/Set/Remove/Clear`, `sessionStorageGet/Set/Remove/Clear`, `voiceSpeak`, `voiceSetText`, `voiceState`, `voiceClose`, `voiceSay`, `voiceLoad`, `voiceReady` |
+| `markdownUp.bare` | Stub implementations of the MarkdownUp runtime functions. **Loaded automatically by `bare -m` / `-l`; never `include` it yourself** — see Section 4. | `markdownPrint`, `elementModelRender`, `documentSetTitle`, `documentInputValue`, `documentInputFile`, `documentOutputFile`, `documentOutputFileSupported`, `documentURL`, `documentSetFocus`, `documentSetKeyDown`, `documentSetReset`, `documentFontSize`, `windowWidth`, `windowHeight`, `windowKeyState`, `windowPlaySound`, `windowSetLocation`, `windowSetResize`, `windowSetTimeout`, `windowURLObject`, `windowClipboardRead`, `windowClipboardWrite`, `localStorageGet/Set/Remove/Clear`, `sessionStorageGet/Set/Remove/Clear`, `songPlay`, `songState`, `songPause`, `songResume`, `songClose`, `songLoad`, `voiceSpeak`, `voiceSetText`, `voiceState`, `voiceClose`, `voiceSay`, `voiceLoad`, `voiceReady` |
 | `pager.bare` | Multi-page MarkdownUp app shell | `pagerMain`, `pagerValidate` |
 | `qrcode.bare` | Render QR codes | `qrcodeDraw`, `qrcodeElements`, `qrcodeMatrix` |
 | `schema.bare` | Validate values with Schema Markdown type models | `schemaValidate`, `schemaValidateEx`, `schemaGetReferencedTypes`, `schemaGetStructMembers`, `schemaGetEnumValues` |
@@ -865,20 +865,23 @@ target that renders frames with `bare -l` and rasterizes them headless (Section 
 ### The runtime functions you have
 
 When code runs inside MarkdownUp, these "document" / "window"
-/ "storage" / "voice" functions are provided by the runtime:
+/ "storage" / "song" / "voice" functions are provided by the runtime:
 
 - **Output:** `markdownPrint(line1, line2, ...)` — print Markdown lines
   (empty string = blank line / paragraph break);
   `elementModelRender(model)` — render an element model.
 - **Document:** `documentSetTitle(s)`, `documentURL(url)`,
-  `documentInputValue(id)`, `documentFontSize()`, `documentSetFocus(id)`,
-  `documentSetKeyDown(fn)`, `documentSetReset(id)`.
+  `documentInputValue(id)`, `documentInputFile(id, callback)`,
+  `documentOutputFile(name, data, callback?)`, `documentOutputFileSupported()`,
+  `documentFontSize()`, `documentSetFocus(id)`, `documentSetKeyDown(fn)`, `documentSetReset(id)`.
 - **Window:** `windowWidth()`, `windowHeight()`, `windowSetLocation(url)`,
   `windowSetResize(fn)`, `windowSetTimeout(fn, ms)`, `windowURLObject(data, contentType?)`,
   `windowClipboardRead()`, `windowClipboardWrite(textOrBytes, type?)`,
   `windowKeyState(code, ctrl?, shift?, alt?, meta?)`,
-  `windowPlaySound(name)`.
+  `windowPlaySound(name, volume?)`.
 - **Storage:** `localStorageGet/Set/Remove/Clear`, `sessionStorageGet/Set/Remove/Clear`.
+- **Song:** `songPlay(song, callback?, key?)`, `songState()`, `songPause()`,
+  `songResume()`, `songClose()`, `songLoad(song?)`.
 - **Voice:** `voiceSpeak(text, final?, key?)`, `voiceSetText(text, final?)`,
   `voiceState()`, `voiceClose()`, `voiceSay(text, voice?, style?, rate?)`,
   `voiceLoad()`, `voiceReady()`.
@@ -890,6 +893,23 @@ Notes on a few of these:
   e.g. `'KeyR'` or `'ArrowLeft'`), `.keyCode` (legacy numeric code), `.repeat`
   (true while the key auto-repeats), `.location`, and `.ctrlKey` / `.shiftKey` /
   `.altKey` / `.metaKey`.
+- `documentInputFile(id, callback)` — reads the file selected with an
+  `<input type="file">` element in the background, then calls
+  `callback(file)` with `{'name': name, 'text': text}` (`null` if there is no
+  file, or it can't be read). Call it from the input's `change` callback; pair
+  it with `documentOutputFile` (or a `windowURLObject` download link) to save
+  and load an app's data as local files. A styled `<label for="id">` makes a nicer button than the input,
+  which can be hidden (`display: none;`).
+- `documentOutputFile(name, data, callback?)` — saves `data` (a string or a
+  byte value array) with the browser's **save file dialog**, which suggests
+  `name`; call it from a click callback. The file is saved in the background,
+  then `callback(name)` is called with the saved file's name (the user may
+  change it), or `null` if it wasn't saved (canceled, or no dialog). Only some
+  browsers have the dialog (desktop Chrome and Edge), so render by
+  `documentOutputFileSupported()`: a "Save" link that calls
+  `documentOutputFile` where it's `true`, otherwise a download link
+  (`{'href': windowURLObject(data), 'download': name}`). The dialog opens every
+  time - there's no saving again to the same file.
 - `documentSetReset(id)` — tells the runtime to clear everything below the
   element with this id before the next re-render. Pair with an invisible
   `<div>` you render once so the MarkdownUp menu DOM stays stable while
@@ -933,14 +953,39 @@ Notes on a few of these:
   let the audio start — an app that says lines on its own from page load (a film
   that autoplays) should hold on a "Click to play" prompt and poll it from its
   tick, starting when it turns `true` (any click or key press unblocks audio).
-- `windowPlaySound(name)` — built-in SFX, sourced from `markdownUp.bare`:
+- `windowPlaySound(name, volume?)` — built-in SFX, sourced from
+  `markdownUp.bare`, at a `volume` (0 to 1, default 1):
   - **UI:** `beep`, `click`, `error`, `success`, `warning`
   - **Arcade:** `coin`, `jump`, `laser`, `explosion`, `powerup`,
     `powerdown`, `hit`, `blip`, `gameover`
   - **Notes:** `noteC4` … `noteC5` (including sharps `noteCs4`,
-    `noteDs4`, `noteFs4`, `noteGs4`, `noteAs4`)
+    `noteDs4`, `noteFs4`, `noteGs4`, `noteAs4`) — fixed, short notes; for
+    music, play a song (`songPlay`)
   - **Drums:** `drumKick`, `drumSnare`, `drumHihat`, `drumOpenhat`,
     `drumTomLow/Mid/High`, `drumClap`, `drumCrash`, `drumRide`
+
+  `windowPlaySound` isn't mocked by `unittestMockAll` — the CLI stub does
+  nothing, so it's simply absent from the call log. To assert an app's sounds,
+  add `unittestMockOneGeneric('windowPlaySound')` after `unittestMockAll()`.
+- `songPlay(song, callback?, key?)` — plays a song with
+  [picosong](https://github.com/craigahobbs/picosong#readme), which synthesizes
+  it in the browser as it plays: sixty-some instruments and a drum kit, from a
+  song written as its chords, its parts, and its form. `song` is a **picosong
+  song model** (an object - a song's JSON) or the song's **Song Markdown text**
+  (e.g. a fetched `.md` song file) - don't sequence music yourself with timeouts
+  and sounds. One song plays at a time (a new `songPlay` closes the last), over
+  any sounds and voices; call it from a click so the browser lets the audio
+  start (otherwise the song starts at the user's first click or key press).
+  There is **no playback bar** - render your own controls from `songState()`,
+  which returns `{'key': key, 'playing': bool, 'time': seconds, 'seconds':
+  length}` (or `null`; `seconds` is `null` until the song starts), with
+  `songPause()`, `songResume()`, and `songClose()`. `callback(error)` is called
+  when the playback **ends by itself** - `null` if the song played to its end,
+  or the error message if it can't be played (a song that isn't valid: a line
+  for each error) - so it's where to re-render the controls or play the next
+  song; it isn't called after `songClose()`. A full page render closes the
+  song. `songLoad(song?)` loads the synthesizer and the song's instruments
+  ahead (all instruments, about 2 MB, with no song), so it starts at once.
 
 In the browser, MarkdownUp itself provides these functions. Under the plain
 `bare` CLI, pass `-m` (or `-l` for HTML output) and the CLI **automatically
@@ -1388,8 +1433,19 @@ Patterns:
 - **`unittestMockAll(data?)` at the top of the test** — mocks every MarkdownUp
   runtime function and `systemFetch`/`systemLog`. Recorded calls (unless noted
   below) are `[name, [args...]]`. The optional `data` argument supplies
-  per-function mock inputs; the four supported keys are:
+  per-function mock inputs; the seven supported keys are:
   - `'documentInputValue'`: object mapping input element id → value
+  - `'documentInputFile'`: object mapping file input element id → the file
+    object (`{'name': ..., 'text': ...}`) — the mock records the call and then
+    calls the callback with it (`null` for an unmapped id) right away
+  - `'documentOutputFileSupported'`: `false` to make
+    `documentOutputFileSupported()` return `false` (no save file dialog); it
+    returns `true` by default. The `documentOutputFile` mock records
+    `['documentOutputFile', [name, data, '<function>']]` and then calls the
+    callback right away - with the suggested name, or `null` when unsupported
+  - `'songState'`: the song playback state object `songState()` returns (e.g.
+    `{'key': 'k', 'playing': true, 'time': 12.5, 'seconds': 90}`) — omit it
+    for no playback
   - `'systemFetch'`: object mapping URL → response text
   - `'voiceState'`: the voice playback state object `voiceState()` returns
     (e.g. `{'key': 'k', 'playing': true}`) — omit it for no playback
@@ -1550,7 +1606,13 @@ string; `objectNew(url, text)` when the key is computed); POST
 (`jsonStringify` sorts object keys); unmocked URL → `null`; batched
 `['systemFetch', [[url1, url2]]]`. `windowSetTimeout` is
 `['windowSetTimeout', ['<function>', ms]]` — test the named timeout
-function directly.
+function directly. `songPlay` is
+`['songPlay', [song, '<function>', key]]` (the arguments that were passed) -
+the mock sets the song state (`songState()` returns
+`{'key': key, 'playing': true, 'time': 0, 'seconds': null}`; `songPause`,
+`songResume`, and `songClose` update it and are recorded) without calling the
+callback, so test the named song callback directly, with `null` (the song is
+over) and with an error message.
 
 **Named-handler tests** call the function directly:
 

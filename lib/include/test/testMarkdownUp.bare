@@ -11,10 +11,23 @@ endfunction
 unittestRunTest('testMarkdownUp_documentFontSize')
 
 
+function testMarkdownUp_documentInputFile():
+    unittestEqual(documentInputFile('file', null), null)
+endfunction
+unittestRunTest('testMarkdownUp_documentInputFile')
+
+
 function testMarkdownUp_documentInputValue():
     unittestEqual(documentInputValue(), null)
 endfunction
 unittestRunTest('testMarkdownUp_documentInputValue')
+
+
+function testMarkdownUp_documentOutputFile():
+    unittestEqual(documentOutputFile('hello.txt', 'Hello!', null), null)
+    unittestEqual(documentOutputFileSupported(), false)
+endfunction
+unittestRunTest('testMarkdownUp_documentOutputFile')
 
 
 function testMarkdownUp_documentSetFocus():
@@ -132,6 +145,33 @@ endfunction
 unittestRunTest('testMarkdownUp_windowURLObject')
 
 
+function testMarkdownUp_song():
+    unittestEqual(songState(), null)
+    unittestEqual(songLoad(), null)
+    unittestEqual(songPause(), null)
+    unittestEqual(songResume(), null)
+    unittestEqual(songClose(), null)
+    unittestEqual(songState(), null)
+
+    # Start a song playback
+    unittestEqual(songPlay('# Song: Test'), null)
+    unittestDeepEqual(songState(), {'key': null, 'playing': true, 'time': 0, 'seconds': null})
+
+    # Start a song playback with a key - pause and resume it
+    unittestEqual(songPlay({'title': 'Test'}, null, {'id': 1}), null)
+    unittestDeepEqual(songState(), {'key': {'id': 1}, 'playing': true, 'time': 0, 'seconds': null})
+    unittestEqual(songPause(), null)
+    unittestDeepEqual(songState(), {'key': {'id': 1}, 'playing': false, 'time': 0, 'seconds': null})
+    unittestEqual(songResume(), null)
+    unittestDeepEqual(songState(), {'key': {'id': 1}, 'playing': true, 'time': 0, 'seconds': null})
+
+    # Close the song playback
+    unittestEqual(songClose(), null)
+    unittestEqual(songState(), null)
+endfunction
+unittestRunTest('testMarkdownUp_song')
+
+
 function testMarkdownUp_voice():
     unittestEqual(voiceState(), null)
     unittestEqual(voiceSetText('Hello.'), null)
@@ -193,7 +233,7 @@ unittestRunTest('testMarkdownUp_windowKeyState')
 
 
 function testMarkdownUp_windowPlaySound():
-    unittestEqual(windowPlaySound('beep'), null)
+    unittestEqual(windowPlaySound('beep', 0.5), null)
 endfunction
 unittestRunTest('testMarkdownUp_windowPlaySound')
 

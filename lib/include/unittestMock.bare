@@ -17,6 +17,7 @@ function unittestMockStateNew():
     return { \
         'localStorage': {}, \
         'sessionStorage': {}, \
+        'song': null, \
         'voice': null, \
         'windowClipboard': '' \
     }
@@ -52,14 +53,21 @@ unittestMockState = unittestMockStateNew()
 # $doc: ```
 # $arg [data = null]: The map of function name to mock function data.
 # $arg data: The following functions make use of mock data:
+# $arg data: - **documentInputFile** - map of id to the file object that the callback function is called with
 # $arg data: - **documentInputValue** - map of id to return value
+# $arg data: - **documentOutputFileSupported** - false if the browser has no save file dialog (the default is true)
+# $arg data: - **songState** - the song playback state object, if there is a song playback
 # $arg data: - **systemFetch** - map of URL to response text (or byte value array, for a binary request)
 # $arg data: - **voiceReady** - false if voice lines can't be heard (the default is true)
 # $arg data: - **voiceState** - the voice playback state object, if there is a voice playback
 function unittestMockAll(data):
     # Document
     unittestMockOne('documentFontSize', unittestMock_documentFontSize)
+    unittestMockOne('documentInputFile', systemPartial(unittestMock_documentInputFile, if(data != null, objectGet(data, 'documentInputFile'))))
     unittestMockOne('documentInputValue', systemPartial(unittestMock_documentInputValue, if(data != null, objectGet(data, 'documentInputValue'))))
+    outputFileSupported = if(data != null, objectGet(data, 'documentOutputFileSupported', true), true)
+    unittestMockOne('documentOutputFile', systemPartial(unittestMock_documentOutputFile, outputFileSupported))
+    unittestMockOne('documentOutputFileSupported', systemPartial(unittestMock_documentOutputFileSupported, outputFileSupported))
     unittestMockOneGeneric('documentSetFocus')
     unittestMockOneGeneric('documentSetKeyDown')
     unittestMockOneGeneric('documentSetReset')
@@ -83,6 +91,15 @@ function unittestMockAll(data):
     unittestMockOne('sessionStorageGet', systemPartial(unittestMock_storageGet, 'sessionStorage'))
     unittestMockOne('sessionStorageRemove', systemPartial(unittestMock_storageRemove, 'sessionStorageRemove', 'sessionStorage'))
     unittestMockOne('sessionStorageSet', systemPartial(unittestMock_storageSet, 'sessionStorageSet', 'sessionStorage'))
+
+    # Song
+    objectSet(unittestMockState, 'song', if(data != null, objectGet(data, 'songState')))
+    unittestMockOne('songClose', unittestMock_songClose)
+    unittestMockOneGeneric('songLoad')
+    unittestMockOne('songPause', systemPartial(unittestMock_songPlaying, 'songPause', false))
+    unittestMockOne('songPlay', unittestMock_songPlay)
+    unittestMockOne('songResume', systemPartial(unittestMock_songPlaying, 'songResume', true))
+    unittestMockOne('songState', unittestMock_songState)
 
     # System
     unittestMockOne('systemFetch', systemPartial(unittestMock_systemFetch, if(data != null, objectGet(data, 'systemFetch'))))
@@ -169,6 +186,17 @@ function unittestMock_documentFontSize():
 endfunction
 
 
+function unittestMock_documentInputFile(data, id, callback):
+    # Record the mocked function call
+    arrayPush(unittestMockCalls, ['documentInputFile', [id, callback]])
+
+    # Call the callback function with the mocked file object
+    if callback != null:
+        callback(if(data != null, objectGet(data, id)))
+    endif
+endfunction
+
+
 function unittestMock_documentInputValue(data, args...):
     id = arrayGet(args, 0)
 
@@ -177,6 +205,22 @@ function unittestMock_documentInputValue(data, args...):
 
     # Return the mocked documentInputValue response
     return if(data != null, objectGet(data, id))
+endfunction
+
+
+function unittestMock_documentOutputFile(supported, name, data, callback):
+    # Record the mocked function call
+    arrayPush(unittestMockCalls, ['documentOutputFile', [name, data, callback]])
+
+    # Call the callback function with the saved file's name - the suggested name
+    if callback != null:
+        callback(if(supported, name))
+    endif
+endfunction
+
+
+function unittestMock_documentOutputFileSupported(supported):
+    return supported
 endfunction
 
 
@@ -263,6 +307,47 @@ function unittestMock_windowURLObject(data, contentType):
         dataText = if(stringLength(data) < 20, data, stringSlice(data, 0, 20))
     endif
     return 'blob:' + urlEncode(contentType) + '-' + urlEncode(dataText)
+endfunction
+
+
+#
+# Song functions
+#
+
+
+function unittestMock_songClose(args...):
+    # Record the mocked function call
+    arrayPush(unittestMockCalls, ['songClose', args])
+
+    # Update the mock state
+    objectSet(unittestMockState, 'song', null)
+endfunction
+
+
+function unittestMock_songPlay(args...):
+    # Record the mocked function call
+    arrayPush(unittestMockCalls, ['songPlay', args])
+
+    # Update the mock state - the test calls the song's callback function
+    key = if(arrayLength(args) > 2, arrayGet(args, 2))
+    objectSet(unittestMockState, 'song', {'key': key, 'playing': true, 'time': 0, 'seconds': null})
+endfunction
+
+
+function unittestMock_songPlaying(funcName, playing, args...):
+    # Record the mocked function call
+    arrayPush(unittestMockCalls, [funcName, args])
+
+    # Update the mock state
+    song = objectGet(unittestMockState, 'song')
+    if song != null:
+        objectSet(song, 'playing', playing)
+    endif
+endfunction
+
+
+function unittestMock_songState():
+    return objectGet(unittestMockState, 'song')
 endfunction
 
 

@@ -8,13 +8,20 @@ include '../unittestMock.bare'
 async function testUnittestMockAll():
     # Setup mocks
     unittestMockAll({ \
+        'documentInputFile': {'file1': {'name': 'test.txt', 'text': 'Hello'}}, \
         'documentInputValue': {'id1': 'value1'}, \
         'systemFetch': {'test.json': '{"key": "value"}'} \
     })
 
     # Document
     unittestEqual(documentFontSize(), 16)
+    documentInputFile('file1', markdownPrint)
+    documentInputFile('file2', markdownPrint)
+    documentInputFile('file1', null)
     unittestEqual(documentInputValue('id1'), 'value1')
+    unittestEqual(documentOutputFileSupported(), true)
+    documentOutputFile('test.txt', 'Hello', markdownPrint)
+    documentOutputFile('test.txt', 'Hello', null)
     documentSetFocus('id1')
     documentSetKeyDown(null)
     documentSetReset('id1')
@@ -55,6 +62,22 @@ async function testUnittestMockAll():
     unittestEqual(sessionStorageGet('key1'), null)
     unittestEqual(sessionStorageGet('key2'), null)
 
+    # Song
+    unittestEqual(songState(), null)
+    songLoad('# Song: Test')
+    songPause()
+    songResume()
+    songPlay('# Song: Test')
+    unittestDeepEqual(songState(), {'key': null, 'playing': true, 'time': 0, 'seconds': null})
+    songPlay('# Song: Test', markdownPrint, 'key1')
+    unittestDeepEqual(songState(), {'key': 'key1', 'playing': true, 'time': 0, 'seconds': null})
+    songPause()
+    unittestDeepEqual(songState(), {'key': 'key1', 'playing': false, 'time': 0, 'seconds': null})
+    songResume()
+    unittestDeepEqual(songState(), {'key': 'key1', 'playing': true, 'time': 0, 'seconds': null})
+    songClose()
+    unittestEqual(songState(), null)
+
     # System
     unittestDeepEqual(systemFetch('test.json'), '{"key": "value"}')
     systemLog('Hello')
@@ -91,7 +114,15 @@ async function testUnittestMockAll():
 
     # Reset mocks
     unittestDeepEqual(unittestMockEnd(), [ \
+        ['documentInputFile', ['file1', markdownPrint]], \
+        ['markdownPrint', [{'name': 'test.txt', 'text': 'Hello'}]], \
+        ['documentInputFile', ['file2', markdownPrint]], \
+        ['markdownPrint', [null]], \
+        ['documentInputFile', ['file1', null]], \
         ['documentInputValue', ['id1']], \
+        ['documentOutputFile', ['test.txt', 'Hello', markdownPrint]], \
+        ['markdownPrint', ['test.txt']], \
+        ['documentOutputFile', ['test.txt', 'Hello', null]], \
         ['documentSetFocus', ['id1']], \
         ['documentSetKeyDown', [null]], \
         ['documentSetReset', ['id1']], \
@@ -106,6 +137,14 @@ async function testUnittestMockAll():
         ['sessionStorageSet', ['key2', 'value2']], \
         ['sessionStorageRemove', ['key2']], \
         ['sessionStorageClear', []], \
+        ['songLoad', ['# Song: Test']], \
+        ['songPause', []], \
+        ['songResume', []], \
+        ['songPlay', ['# Song: Test']], \
+        ['songPlay', ['# Song: Test', markdownPrint, 'key1']], \
+        ['songPause', []], \
+        ['songResume', []], \
+        ['songClose', []], \
         ['systemFetch', ['test.json']], \
         ['systemLog', ['Hello']], \
         ['systemLogDebug', ['Hello Debug']], \
@@ -171,6 +210,49 @@ async function testUnittestMockAll_systemFetch_request_model():
     ])
 endfunction
 unittestRunTest('testUnittestMockAll_systemFetch_request_model')
+
+
+function testUnittestMockAll_documentOutputFile():
+    # The browser has no save file dialog - the file isn't saved
+    unittestMockAll({'documentOutputFileSupported': false})
+    unittestEqual(documentOutputFileSupported(), false)
+    documentOutputFile('test.txt', 'Hello', markdownPrint)
+    unittestDeepEqual(unittestMockEnd(), [ \
+        ['documentOutputFile', ['test.txt', 'Hello', markdownPrint]], \
+        ['markdownPrint', [null]] \
+    ])
+    unittestMockAll({})
+    unittestEqual(documentOutputFileSupported(), true)
+    unittestDeepEqual(unittestMockEnd(), [])
+endfunction
+unittestRunTest('testUnittestMockAll_documentOutputFile')
+
+
+function testUnittestMockAll_songState():
+    # The song playback state mock data
+    unittestMockAll({'songState': {'key': 'key1', 'playing': false, 'time': 12.5, 'seconds': 90}})
+    unittestDeepEqual(songState(), {'key': 'key1', 'playing': false, 'time': 12.5, 'seconds': 90})
+    songResume()
+    unittestDeepEqual(songState(), {'key': 'key1', 'playing': true, 'time': 12.5, 'seconds': 90})
+    songClose()
+    unittestEqual(songState(), null)
+    unittestDeepEqual(unittestMockEnd(), [ \
+        ['songResume', []], \
+        ['songClose', []] \
+    ])
+
+    # Mock-session song playback state must not leak into the next mock session
+    unittestMockAll()
+    songPlay('# Song: Test')
+    unittestDeepEqual(unittestMockEnd(), [ \
+        ['songPlay', ['# Song: Test']] \
+    ])
+    unittestMockAll({})
+    song = songState()
+    unittestDeepEqual(unittestMockEnd(), [])
+    unittestEqual(song, null)
+endfunction
+unittestRunTest('testUnittestMockAll_songState')
 
 
 function testUnittestMockAll_voiceState():

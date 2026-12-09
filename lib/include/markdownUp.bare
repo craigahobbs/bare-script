@@ -8,13 +8,13 @@ include <url.bare>
 
 #
 # Stub implementations of the MarkdownUp runtime functions (markdownPrint,
-# elementModelRender, document*, voice*, window*, *Storage*) for use under the
-# plain `bare` CLI.
+# elementModelRender, document*, song*, voice*, window*, *Storage*) for use under
+# the plain `bare` CLI.
 #
 # DO NOT `include <markdownUp.bare>` from application or test code:
 #
 #   - In the real MarkdownUp browser runtime, markdownPrint, elementModelRender,
-#     and the document*/voice*/window*/*Storage* functions are built-in. Including
+#     and the document*/song*/voice*/window*/*Storage* functions are built-in. Including
 #     this file would OVERWRITE the built-ins with the logging stubs, and the
 #     app would silently stop rendering.
 #   - Under the `bare` CLI, the `-m` / `-l` flags prepend this include for
@@ -33,6 +33,7 @@ markdownUpWindowWidth = 1024
 markdownUpState = { \
     'localStorage': {}, \
     'sessionStorage': {}, \
+    'song': null, \
     'voice': null, \
     'windowClipboard': '' \
 }
@@ -52,12 +53,96 @@ function documentFontSize():
 endfunction
 
 
+# $function: documentInputFile
+# $group: markdownUp.bare
+# $doc: Read the file that's selected with a file input element (an "input" element of type "file") - call it from the
+# $doc: element's "change" event callback, for example. The file is read in the background, and the callback function is
+# $doc: called with its file object, which has the following members:
+# $doc:
+# $doc: - `name` - The file's name
+# $doc: - `text` - The file's text
+# $doc:
+# $doc: For example:
+# $doc:
+# $doc: ```bare-script
+# $doc: function myAppMain():
+# $doc:     elementModelRender({'html': 'input', 'attr': {'id': 'myFile', 'type': 'file'}, 'callback': {'change': myAppOnChange}})
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnChange():
+# $doc:     documentInputFile('myFile', myAppOnFile)
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnFile(file):
+# $doc:     markdownPrint('', markdownEscape(if(file != null, objectGet(file, 'name'), 'No file is selected')))
+# $doc: endfunction
+# $doc: ```
+# $arg id: The file input element ID
+# $arg callback: The file callback function, which takes a single file object - it's null if the element does not
+# $arg callback: exist, has no file selected, or the file can't be read
+function documentInputFile():
+endfunction
+
+
 # $function: documentInputValue
 # $group: markdownUp.bare
 # $doc: Get an input element's value
 # $arg id: The input element ID
 # $return: The input element value or null if the element does not exist
 function documentInputValue():
+endfunction
+
+
+# $function: documentOutputFile
+# $group: markdownUp.bare
+# $doc: Save a file with the browser's save file dialog, in which the user chooses the file's name and where it's saved.
+# $doc: Call it in an event handler (e.g., a click), so the browser lets the dialog open. Only some browsers have a save
+# $doc: file dialog (see [documentOutputFileSupported](#var.vGroup='markdownUp.bare'&documentoutputfilesupported)). Where
+# $doc: there is none, render a file download link instead (see
+# $doc: [windowURLObject](#var.vGroup='markdownUp.bare'&windowurlobject)). The file is saved in the background. For
+# $doc: example:
+# $doc:
+# $doc: ```bare-script
+# $doc: function myAppMain():
+# $doc:     text = 'Hello!'
+# $doc:     if documentOutputFileSupported():
+# $doc:         attr = {'style': 'cursor: pointer;'}
+# $doc:         elementModelRender({'html': 'p', 'elem': { \
+# $doc:             'html': 'a', 'attr': attr, 'elem': {'text': 'Save'}, 'callback': {'click': systemPartial(myAppOnSave, text)} \
+# $doc:         }})
+# $doc:     else:
+# $doc:         attr = {'href': windowURLObject(text), 'download': 'hello.txt'}
+# $doc:         elementModelRender({'html': 'p', 'elem': {'html': 'a', 'attr': attr, 'elem': {'text': 'Download'}}})
+# $doc:     endif
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnSave(text):
+# $doc:     documentOutputFile('hello.txt', text, myAppOnSaved)
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnSaved(name):
+# $doc:     markdownPrint('', if(name != null, 'Saved ' + markdownEscape(name), 'Not saved'))
+# $doc: endfunction
+# $doc:
+# $doc: myAppMain()
+# $doc: ```
+# $arg name: The file name that the dialog suggests
+# $arg data: The file's data string or byte value array (integers 0 to 255)
+# $arg [callback = null]: The file callback function, which is called when the file is saved or isn't. It takes a
+# $arg callback: single argument - the saved file's name (the user may change it), or null if the file isn't saved (the
+# $arg callback: user canceled the dialog, the browser has no save file dialog, or the file can't be written).
+function documentOutputFile():
+endfunction
+
+
+# $function: documentOutputFileSupported
+# $group: markdownUp.bare
+# $doc: Test whether the browser has a save file dialog (see
+# $doc: [documentOutputFile](#var.vGroup='markdownUp.bare'&documentoutputfile)). Where it has none, an application
+# $doc: renders a file download link instead (see [windowURLObject](#var.vGroup='markdownUp.bare'&windowurlobject)).
+# $return: true if the browser has a save file dialog, false otherwise
+function documentOutputFileSupported():
+    return false
 endfunction
 
 
@@ -300,6 +385,117 @@ endfunction
 
 
 #
+# Song functions
+#
+
+
+# $function: songClose
+# $group: markdownUp.bare
+# $doc: Close the song playback started by [songPlay](#var.vGroup='markdownUp.bare'&songplay), if any. The song stops,
+# $doc: and its callback function isn't called.
+function songClose():
+    objectSet(markdownUpState, 'song', null)
+endfunction
+
+
+# $function: songLoad
+# $group: markdownUp.bare
+# $doc: Load the song synthesizer and a song's instruments, so that the song starts without delay when
+# $doc: [songPlay](#var.vGroup='markdownUp.bare'&songplay) plays it. Otherwise, they're loaded when the song is first
+# $doc: played. Call it when the song is shown, for example.
+# $arg [song = null]: The song (see [songPlay](#var.vGroup='markdownUp.bare'&songplay)). If null, all of the
+# $arg song: instruments are loaded (about two megabytes).
+function songLoad():
+endfunction
+
+
+# $function: songPause
+# $group: markdownUp.bare
+# $doc: Pause the song playback started by [songPlay](#var.vGroup='markdownUp.bare'&songplay), if any (see
+# $doc: [songResume](#var.vGroup='markdownUp.bare'&songresume))
+function songPause():
+    song = objectGet(markdownUpState, 'song')
+    if song != null:
+        objectSet(song, 'playing', false)
+    endif
+endfunction
+
+
+# $function: songPlay
+# $group: markdownUp.bare
+# $doc: Start playing a song, closing any song playback. Call it in an event handler (e.g., a click), so the browser
+# $doc: lets the audio start. Otherwise, the song starts when the user first interacts with the page (a click or a key
+# $doc: press). The song is synthesized with [picosong](https://github.com/craigahobbs/picosong#readme) as it plays.
+# $doc: One song plays at a time, over any sounds and voices. There is no playback bar - an application renders its own
+# $doc: controls (see [songState](#var.vGroup='markdownUp.bare'&songstate),
+# $doc: [songPause](#var.vGroup='markdownUp.bare'&songpause), [songResume](#var.vGroup='markdownUp.bare'&songresume),
+# $doc: and [songClose](#var.vGroup='markdownUp.bare'&songclose)). The song playback is closed when the page is
+# $doc: rendered anew. For example:
+# $doc:
+# $doc: ```bare-script
+# $doc: async function myAppMain():
+# $doc:     song = systemFetch('song.md')
+# $doc:     songLoad(song)
+# $doc:     elementModelRender({ \
+# $doc:         'html': 'p', \
+# $doc:         'elem': { \
+# $doc:             'html': 'a', \
+# $doc:             'attr': {'style': 'cursor: pointer;'}, \
+# $doc:             'elem': {'text': 'Play'}, \
+# $doc:             'callback': {'click': systemPartial(myAppOnPlay, song)} \
+# $doc:         } \
+# $doc:     })
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnPlay(song):
+# $doc:     songPlay(song, myAppOnEnded)
+# $doc: endfunction
+# $doc:
+# $doc: function myAppOnEnded(error):
+# $doc:     markdownPrint('', if(error != null, markdownEscape(error), 'The song is over'))
+# $doc: endfunction
+# $doc:
+# $doc: myAppMain()
+# $doc: ```
+# $arg song: The song - either a picosong song model (an object - a song's JSON, parsed) or the song's Song Markdown
+# $arg song: text
+# $arg [callback = null]: The song callback function, which is called when the playback ends by itself. It takes a
+# $arg callback: single argument - null if the song played to its end, or the error message if the song can't be played
+# $arg callback: (a song that isn't valid has a line for each of its errors). It isn't called for a playback that's
+# $arg callback: closed.
+# $arg [key = null]: The playback's key value, returned by [songState](#var.vGroup='markdownUp.bare'&songstate)
+function songPlay(args...):
+    key = if(arrayLength(args) > 2, arrayGet(args, 2))
+    objectSet(markdownUpState, 'song', {'key': key, 'playing': true, 'time': 0, 'seconds': null})
+endfunction
+
+
+# $function: songResume
+# $group: markdownUp.bare
+# $doc: Resume the song playback paused by [songPause](#var.vGroup='markdownUp.bare'&songpause), if any
+function songResume():
+    song = objectGet(markdownUpState, 'song')
+    if song != null:
+        objectSet(song, 'playing', true)
+    endif
+endfunction
+
+
+# $function: songState
+# $group: markdownUp.bare
+# $doc: Get the state of the song playback started by [songPlay](#var.vGroup='markdownUp.bare'&songplay)
+# $return: The song playback state object, or null if there is no song playback. The state object has the
+# $return: following members:
+# $return: - `key` - The playback's key value
+# $return: - `playing` - If true, the playback is playing (not paused)
+# $return: - `time` - The time of the song that's playing, in seconds
+# $return: - `seconds` - The song's length, in seconds - it's null until the song starts
+function songState():
+    return objectGet(markdownUpState, 'song')
+endfunction
+
+
+#
 # Voice functions
 #
 
@@ -496,6 +692,7 @@ endfunction
 # $doc: - **Drums** - "drumKick", "drumSnare", "drumHihat", "drumOpenhat", "drumTomLow", "drumTomMid",
 # $doc:   "drumTomHigh", "drumClap", "drumCrash", "drumRide"
 # $arg sound: The sound name
+# $arg [volume = 1]: The sound's volume, from 0 to 1
 function windowPlaySound():
 endfunction
 

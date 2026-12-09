@@ -1,5 +1,5 @@
 `markdownUp.bare` implements the [MarkdownUp](https://github.com/craigahobbs/markdown-up#readme)
-runtime functions - `markdownPrint`, `elementModelRender`, and the `document*`, `voice*`, `window*`,
+runtime functions - `markdownPrint`, `elementModelRender`, and the `document*`, `song*`, `voice*`, `window*`,
 and `*Storage*` functions - so that many MarkdownUp applications run on plain
 [BareScript](https://github.com/craigahobbs/bare-script#readme).
 
