@@ -13,14 +13,13 @@ endef
 WGET_CMD = if command -v wget >/dev/null 2>&1; then wget -q -c $(1); else curl -f -Os $(1); fi
 $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/Makefile.base))
 $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/jsdoc.json))
-$(eval $(call WGET, https://craigahobbs.github.io/javascript-build/eslint.config.js))
 
 
 # Include javascript-build
 include Makefile.base
 
 
-ESLINT_ARGS := $(ESLINT_ARGS) bin/ perf/
+LINT_ARGS := $(LINT_ARGS) bin/ perf/
 
 
 help:
@@ -28,7 +27,7 @@ help:
 
 
 clean:
-	rm -rf Makefile.base jsdoc.json eslint.config.js
+	rm -rf Makefile.base jsdoc.json
 
 
 .PHONY: sync

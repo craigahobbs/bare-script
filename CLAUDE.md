@@ -16,7 +16,7 @@ This is a [javascript-build](https://github.com/craigahobbs/javascript-build#rea
 
 Local Makefile overrides:
 
-- `ESLINT_ARGS` — also `bin/` and `perf/`
+- `LINT_ARGS` — also `bin/` and `perf/`
 - `commit` also depends on `test-include`, `test-creator`, and `test-emacs`
 
 Package-specific targets:
@@ -130,9 +130,8 @@ documents it; most do. Builtin `$doc` changes in `lib/library.js` need the same 
 ## Conventions
 
 - ESM throughout (`"type": "module"`). Use the `.js` extension in import paths.
-- ESLint runs `js.configs.all` with project overrides in `eslint.config.js`; max line length 140, 4-space indent,
-  single quotes, and `padded-blocks: never` (no blank line directly inside a block — this bites when restructuring
-  an `if`/`else` chain).
+- `make lint` runs simple-lint, which has no configuration file; max line length 140 and single quotes. By
+  convention (not linted): 4-space indent, and no blank line directly inside a block.
 - The `.bare` include library is held to 100% too, by a separate mechanism: the include-test runners pass
   `'coverageMin': 100`, so a change that adds an unreached branch fails `make test-include` — not `make cover`.
   Either cover the new path with a test or drop it; the same dead-defensive-check caution below applies.

@@ -1,7 +1,6 @@
 /build/
 /node_modules/
 /Makefile.base
-/eslint.config.js
 /jsdoc.json
 /package-lock.json
 *.elc
