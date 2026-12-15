@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.1 (2026-12-15)
+
+- [600b310](https://github.com/craigahobbs/bare-script/commit/600b310) - lint with simple-lint - the makefile stub no longer downloads eslint.config.js, and the eslint dev dependencies are replaced with simple-esm-lint
+
 ## 5.3.0 (2026-11-25)
 
 - [912b21b](https://github.com/craigahobbs/bare-script/commit/912b21b) - add markdownUp.bare voice functions - voiceSpeak, voiceSetText, voiceState, voiceClose, voiceSay, voiceLoad, and voiceReady - and their unittestMock.bare mocks
