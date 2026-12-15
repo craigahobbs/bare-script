@@ -30,6 +30,6 @@
         "jsdoc": "~4.0",
         "markdown-model": "~2.4",
         "schema-markdown": "~1.3",
-        "simple-esm-lint": "^0.9.0"
+        "simple-esm-lint": "~1.0"
     }
 }
