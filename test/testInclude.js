@@ -313,7 +313,7 @@ test('markdownElements, markdownElementsAsync code block', async () => {
 
 test('markdownElements, markdownElementsAsync async code block', async () => {
     const markdown = markdownParse('~~~ fenced\nHello\n~~~');
-    // eslint-disable-next-line require-await
+    // simple-lint-disable-next-line require-await
     const codeBlockFn = async ([codeBlock]) => ({'html': 'pre', 'elem': {'text': codeBlock.lines.join('\n')}});
     const options = {'codeBlocks': {'fenced': codeBlockFn}};
     assert.deepEqual(await markdownElementsAsync(markdown, options), [{'html': 'pre', 'elem': {'text': 'Hello'}}]);

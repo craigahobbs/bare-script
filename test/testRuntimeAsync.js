@@ -1,7 +1,7 @@
 // Licensed under the MIT License
 // https://github.com/craigahobbs/bare-script/blob/main/LICENSE
 
-/* eslint-disable require-await */
+/* simple-lint-disable require-await */
 
 import {BareScriptRuntimeError, systemGlobalCoverageName, systemGlobalIncludesName} from '../lib/runtime.js';
 import {barescriptValidateExpression, barescriptValidateScript} from '../lib/include.js';

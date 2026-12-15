@@ -1,7 +1,7 @@
 // Licensed under the MIT License
 // https://github.com/craigahobbs/bare-script/blob/main/LICENSE
 
-/* eslint-disable id-length */
+/* simple-lint-disable id-length */
 
 import {expressionFunctions, scriptFunctions} from '../lib/library.js';
 import {valueJSON, valueParseDatetime, valueString} from '../lib/value.js';
@@ -4418,7 +4418,7 @@ test('library, systemPartial', async () => {
     assert.equal(partialFn([1], {'debug': false}), 'test-1');
 
     // Async function
-    // eslint-disable-next-line require-await
+    // simple-lint-disable-next-line require-await
     async function asyncTestFn(args, options) {
         const [name, number] = args;
         assert.equal(name, 'test');

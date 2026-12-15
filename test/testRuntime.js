@@ -1090,7 +1090,7 @@ test('executeScript, barescriptLintScript globals', () => {
         ]
     });
     /* c8 ignore next 3 */
-    // eslint-disable-next-line require-await
+    // simple-lint-disable-next-line require-await
     const asyncFn = async () => true;
     const nonAsyncFn = () => true;
     assert.deepEqual(barescriptLintScript(script, {asyncFn, nonAsyncFn, 'notFn': null}), [
@@ -1759,7 +1759,7 @@ test('evaluateExpression, function async', () => {
     });
 
     /* c8 ignore next 2 */
-    // eslint-disable-next-line require-await
+    // simple-lint-disable-next-line require-await
     const options = {'globals': {'fnAsync': async () => null}};
     assert.throws(
         () => evaluateExpression(expr, options),
