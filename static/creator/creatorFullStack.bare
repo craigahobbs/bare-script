@@ -182,7 +182,10 @@ function creatorFullStackFileCLAUDE(name, id, description, frontend):
         '', \
         '`make commit`, `make test`, and `make lint` depend on ' + generatedText + ', which the Makefile', \
         'otherwise generates with Claude Code - create ' + if(frontend, 'them', 'it') + ' before running them.', \
-        '', \
+        '' \
+    ])
+    arrayExtend(lines, creatorResponsibleLines())
+    arrayExtend(lines, [ \
         '## Conventions', \
         '', \
         '- The unit tests must pass with 100% coverage - `make test` fails otherwise.', \

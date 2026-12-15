@@ -115,6 +115,21 @@ function creatorFileRunTests(idTitle):
 endfunction
 
 
+# The CLAUDE.md lines of the "Responsible Maintenance" section, with its trailing blank line - every project type's
+# test runners require 100% coverage and "make commit" runs the unit tests and lint
+function creatorResponsibleLines():
+    return [ \
+        '## Responsible Maintenance', \
+        '', \
+        'This project follows [Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/): 100% unit', \
+        'test coverage, minimal total dependencies, pedantic static analysis, and no unused code. `make commit` is the gate.', \
+        'After a meaningful code change, run the profile-guided optimization loop and then the simplification loop - the', \
+        'bare-script skill\'s "Optimizing and simplifying BareScript" section defines both.', \
+        '' \
+    ]
+endfunction
+
+
 # Create the MIT license file text
 function creatorFileLICENSE(copyright, year):
     return creatorText([ \

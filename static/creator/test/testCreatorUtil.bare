@@ -82,6 +82,20 @@ endfunction
 unittestRunTest('testCreatorFileRunTests')
 
 
+function testCreatorResponsibleLines():
+    unittestDeepEqual(creatorResponsibleLines(), [ \
+        '## Responsible Maintenance', \
+        '', \
+        'This project follows [Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/): 100% unit', \
+        'test coverage, minimal total dependencies, pedantic static analysis, and no unused code. `make commit` is the gate.', \
+        'After a meaningful code change, run the profile-guided optimization loop and then the simplification loop - the', \
+        'bare-script skill\'s "Optimizing and simplifying BareScript" section defines both.', \
+        '' \
+    ])
+endfunction
+unittestRunTest('testCreatorResponsibleLines')
+
+
 function testCreatorFileLICENSE():
     lines = stringSplitLines(creatorFileLICENSE('Jane Doe', 2026))
     unittestEqual(arrayGet(lines, 0), 'The MIT License (MIT)')

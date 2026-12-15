@@ -2,6 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/bare-script)](https://www.npmjs.com/package/bare-script)
 [![GitHub](https://img.shields.io/github/license/craigahobbs/bare-script)](https://github.com/craigahobbs/bare-script/blob/main/LICENSE)
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
 
 [BareScript](https://craigahobbs.github.io/bare-script/language/)
 is a simple, lightweight, and portable programming language. Its Pythonic syntax is influenced by
@@ -353,8 +354,3 @@ into an assistant's context alongside `SKILL.md`:
 ## Development
 
 This package is developed using [javascript-build](https://github.com/craigahobbs/javascript-build#readme).
-It was started using [javascript-template](https://github.com/craigahobbs/javascript-template#readme) as follows:
-
-```
-template-specialize javascript-template/template/ bare-script/ -k package bare-script -k name 'Craig A. Hobbs' -k email 'craigahobbs@gmail.com' -k github 'craigahobbs' -k noapp 1
-```

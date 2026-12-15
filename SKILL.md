@@ -1785,6 +1785,19 @@ changes how the code runs and must leave the output identical; a simplification
 pass changes how the code reads and must leave the output *and* the timings
 alone. Do one at a time, and measure.
 
+**Run both after any meaningful change** - a new feature, a rewrite, a
+substantial fix - once the tests and lint pass: the optimization loop first,
+then the simplification loop, and then alternate them until a full round of
+each finds nothing worth keeping. Optimization goes first because it adds code
+and special cases; simplification then tidies what is left without undoing the
+wins. Keep each loop's result as its own change, separate from the feature and
+from the other loop. Skip both for a trivial change, and skip the optimization
+loop for code with no workload worth measuring. This is the BareScript form of
+[Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/)
+practice - the project scaffold in Section 4 (a unit-test suite, 100% coverage,
+lint, one `make commit` gate, and one development dependency) is where it
+starts.
+
 ### Finding the hot statements: the coverage profiler
 
 The runtime's coverage recorder keeps an execution **count** per statement, so

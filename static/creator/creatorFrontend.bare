@@ -39,7 +39,7 @@ endfunction
 
 
 function creatorFrontendFileCLAUDE(name, id, idTitle, description):
-    return creatorText([ \
+    lines = [ \
         '# CLAUDE.md', \
         '', \
         'Notes for coding agents working in this repository.', \
@@ -74,13 +74,17 @@ function creatorFrontendFileCLAUDE(name, id, idTitle, description):
         '', \
         '`make commit`, `make test`, and `make lint` depend on `' + id + '.bare`, which the Makefile otherwise generates with', \
         'Claude Code - create `' + id + '.bare` before running them.', \
-        '', \
+        '' \
+    ]
+    arrayExtend(lines, creatorResponsibleLines())
+    arrayExtend(lines, [ \
         '## Conventions', \
         '', \
         '- The unit tests must pass with 100% coverage - `make test` fails otherwise.', \
         '- Each page state has a render test, each named handler has a test, and each control\'s callback binding is tested.', \
         '- Escape user-provided text with `markdownEscape` before printing it as Markdown.' \
     ])
+    return creatorText(lines)
 endfunction
 
 

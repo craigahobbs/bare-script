@@ -12,7 +12,7 @@ When writing, modifying, or reviewing BareScript code (`.bare` files, `markdown-
 
 ## javascript-build
 
-This is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) package. Read the javascript-build skill before running tests, lint, coverage, or changing the Makefile: [`../javascript-build/SKILL.md`](../javascript-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md).
+This is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) package. Read the javascript-build skill before running tests, lint, or coverage, changing the Makefile, adding or upgrading a dependency, optimizing or simplifying code, or preparing a release: [`../javascript-build/SKILL.md`](../javascript-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/javascript-build/main/SKILL.md).
 
 Local Makefile overrides:
 
@@ -57,9 +57,13 @@ Package-specific targets:
 - `make test-emacs` — run the Emacs BareScript mode's unit tests (`static/language/test/barescript-mode-test.el`)
   in batch mode; `TEST=<regexp>` selects tests by ERT name. Skipped, with a message, when Emacs (`EMACS`, default
   `emacs`) isn't installed, so `make commit` doesn't require it
-- `make sync` — push `lib/include/` and `static/` to the Python repo
+- `make sync` — push `SKILL.md`, `lib/include/`, and `static/` to the Python repo
 
 `make perf` benchmarks the runtime itself. For optimizing an individual include file, write a throwaway `.bare` harness under `perf/` and run with `node bin/bare.js perf/<file>.bare` — `perf/` is outside the shipped package and isn't synced cross-repo, so harnesses can live there until you're done and then be removed (regenerate as needed).
+
+## Responsible Maintenance
+
+This project follows [Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/): 100% unit test coverage, minimal total dependencies, pedantic static analysis, and no unused code. The javascript-build skill says how each is carried out here. After a meaningful code change, run its profile-guided optimization loop and then its simplification loop — where this file has its own procedure (the "Perf measurement" and "Simplification loop for `lib/include/*.bare`" sections below), that procedure takes precedence here.
 
 ## Architecture
 
@@ -130,7 +134,7 @@ documents it; most do. Builtin `$doc` changes in `lib/library.js` need the same 
 ## Conventions
 
 - ESM throughout (`"type": "module"`). Use the `.js` extension in import paths.
-- `make lint` runs simple-lint, which has no configuration file; max line length 140 and single quotes. By
+- `make lint` runs simple-esm-lint, which has no configuration file; max line length 140 and single quotes. By
   convention (not linted): 4-space indent, and no blank line directly inside a block.
 - The `.bare` include library is held to 100% too, by a separate mechanism: the include-test runners pass
   `'coverageMin': 100`, so a change that adds an unreached branch fails `make test-include` — not `make cover`.
@@ -170,7 +174,7 @@ their deltas in the same runs are a free noise control.
 
 Same-session alone is not enough for small deltas — load drifts a few percent even within minutes, enough to fake or mask a win. For A/B comparisons, interleave the configurations in one loop (baseline, then candidate, repeated 3×) and compare best-of-N per configuration. This works for runtime changes too: save baseline and candidate copies of the changed module (e.g. `lib/runtime.js`) and copy the right one into place before each perf invocation — each CLI run is a fresh process, so swapping files between invocations is safe.
 
-Prefer a *real* document over a synthetic one for the harness input. The distribution of features in real content — span density, link patterns, code-block sizes, paragraph length — reflects what users actually feed the library; a hand-built blob can over-weight one feature and miss the actual bottleneck. For markdown-rendering work, `static/language/README.md` is a convenient ~14 KB sample. Two practical notes:
+Prefer a *real* document over a synthetic one for the harness input. The distribution of features in real content — span density, link patterns, code-block sizes, paragraph length — reflects what users actually feed the library; a hand-built blob can over-weight one feature and miss the actual bottleneck. For markdown-rendering work, `static/language/README.md` is a convenient ~24 KB sample. Two practical notes:
 
 - `systemFetch` is async, so a harness that calls it needs `async function main():`.
 - `systemFetch` resolves relative paths against the script's directory, not the process CWD. From `perf/foo.bare`, the README is `'../static/language/README.md'`.

@@ -129,7 +129,7 @@ test-include-run:
 	$(NODE_SHELL) npx bare -d -m lib/include/test/runTests.bare$(if $(TEST), -v vUnittestTest "'$(TEST)'")
 
 
-# The BareScript application creator (static/creator) unit tests
+# The BareScript Creator (static/creator) unit tests
 .PHONY: test-creator
 commit: test-creator
 test-creator: build/npm.build lib/includeSource.js
