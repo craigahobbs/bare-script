@@ -77,6 +77,7 @@ function testCreatorFullStackProject():
     testCreatorFullStackHas(claude, '## Sharing code between the backend and frontend\n')
     testCreatorFullStackHas(claude, "the backend includes it from there (`include '../frontend/<file>.bare'`). Never the reverse: `backend/` is never\n")
     testCreatorFullStackHas(claude, "`coverageExclude` (e.g. `'frontend/myAppUtil.bare'`).\n")
+    testCreatorFullStackHas(claude, 'create them before running them.\n\n' + creatorText(creatorResponsibleLines()) + '## Conventions\n')
 
     # Makefile
     makefile = objectGet(texts, 'myApp/Makefile')
@@ -215,6 +216,7 @@ function testCreatorFullStackBackendProject():
     testCreatorFullStackHas(claude, '- `make test` - run the unit tests (`TEST=<name>` runs one test)\n')
     testCreatorFullStackHas(claude, 'depend on `backend/myApp.bare`, which the Makefile\notherwise generates with Claude Code - create it before')
     testCreatorFullStackHas(claude, 'Backend tests call `myAppApplication(environ)` directly')
+    testCreatorFullStackHas(claude, 'create it before running them.\n\n' + creatorText(creatorResponsibleLines()) + '## Conventions\n')
     unittestEqual(stringIndexOf(claude, 'frontend'), -1)
 
     # Makefile

@@ -72,7 +72,7 @@ async function executeScriptHelperAsync(script, statements, options, locals, lab
         const statement = statements[ixStatement];
         // The statement kind is its single key - read it with for-in, which does not allocate a keys array
         let statementKey;
-        // eslint-disable-next-line guard-for-in, no-unreachable-loop
+        // simple-lint-disable-next-line no-unreachable-loop
         for (statementKey in statement) {
             break;
         }
@@ -145,7 +145,7 @@ async function executeScriptHelperAsync(script, statements, options, locals, lab
             const fnLabelIndexes = computeLabelIndexes(stmtFunction.statements);
             if (stmtFunction.async) {
                 valueObjectSet(globals, stmtFunction.name,
-                    // eslint-disable-next-line require-await
+                    // simple-lint-disable-next-line require-await
                     async (args, fnOptions) => scriptFunctionAsync(script, stmtFunction, fnLabelIndexes, args, fnOptions));
             } else {
                 valueObjectSet(globals, stmtFunction.name,
@@ -259,7 +259,7 @@ export async function evaluateExpressionAsync(expr, options = null, locals = nul
     // Function
     // The expression kind is its single key - read it with for-in, which does not allocate a keys array
     let exprKey;
-    // eslint-disable-next-line guard-for-in, no-unreachable-loop
+    // simple-lint-disable-next-line no-unreachable-loop
     for (exprKey in expr) {
         break;
     }
@@ -519,7 +519,7 @@ function isAsyncExpr(expr, globals, locals) {
 function exprFunctionNames(expr, funcNames) {
     // The expression kind is its single key - read it with for-in, which does not allocate a keys array
     let exprKey;
-    // eslint-disable-next-line guard-for-in, no-unreachable-loop
+    // simple-lint-disable-next-line no-unreachable-loop
     for (exprKey in expr) {
         break;
     }

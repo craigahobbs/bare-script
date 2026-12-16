@@ -80,6 +80,8 @@ function testCreatorFrontendProject():
     unittestEqual(arrayGet(claudeLines, 10), '`myAppMain()` is called from `myApp.md`, and its unit tests are in `test/testMyApp.bare`.')
     unittestEqual(stringIndexOf(objectGet(texts, 'myApp/CLAUDE.md'), 'publishable as-is on GitHub Pages') >= 0, true)
     unittestEqual(stringIndexOf(objectGet(texts, 'myApp/CLAUDE.md'), 'not for a coding agent') >= 0, true)
+    unittestEqual(stringIndexOf(objectGet(texts, 'myApp/CLAUDE.md'), 'create `myApp.bare` before running them.\n\n' + \
+        creatorText(creatorResponsibleLines()) + '## Conventions\n') >= 0, true)
 
     # index.html
     unittestEqual(stringIndexOf(objectGet(texts, 'myApp/index.html'), "new MarkdownUp(window, {'url': 'myApp.md'})") >= 0, true)

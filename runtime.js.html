@@ -112,7 +112,7 @@ function executeScriptHelper(script, statements, options, locals, labelIndexes) 
         const statement = statements[ixStatement];
         // The statement kind is its single key - read it with for-in, which does not allocate a keys array
         let statementKey;
-        // eslint-disable-next-line guard-for-in, no-unreachable-loop
+        // simple-lint-disable-next-line no-unreachable-loop
         for (statementKey in statement) {
             break;
         }
@@ -432,7 +432,7 @@ export function evaluateExpression(expr, options = null, locals = null, builtins
 function evaluateExpressionHelper(expr, options, globals, locals, builtins, script, statement) {
     // The expression kind is its single key - read it with for-in, which does not allocate a keys array
     let exprKey;
-    // eslint-disable-next-line guard-for-in, no-unreachable-loop
+    // simple-lint-disable-next-line no-unreachable-loop
     for (exprKey in expr) {
         break;
     }
