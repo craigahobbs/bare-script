@@ -7,7 +7,7 @@ documentation. The **Builtin Functions** are global functions available to every
 
 Library functions validate their arguments and return `null` (or a documented default value)
 rather than raising an error. In
-[debug mode](https://craigahobbs.github.io/markdown-up/#debug-mode), a detailed error message is
+[debug mode](https://github.com/craigahobbs/markdown-up#debug-mode), a detailed error message is
 logged for each invalid-argument failure.
 
 
