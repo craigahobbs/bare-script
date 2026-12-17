@@ -805,9 +805,14 @@ TESTS_REQUIRE := bare-script
 # Install no release until it has been released for seven days (pip 26.1 or later applies it)
 PIP_RELEASE_AGE := env PIP_UPLOADED_PRIOR_TO=P7D PIP_ONLY_FINAL=:all:
 
-# Python virtual environment paths
+# Python virtual environment paths - "Scripts" with the Windows Python
 VENV_DIR := build/venv
 VENV_BIN := $(VENV_DIR)/bin
+ifeq '$(OS)' 'Windows_NT'
+ifeq ($(shell python3 -c "import sysconfig; print(sysconfig.get_preferred_scheme('user'))"),nt_user)
+VENV_BIN := $(VENV_DIR)/Scripts
+endif
+endif
 VENV_BUILD := $(VENV_DIR).build
 
 
@@ -862,8 +867,15 @@ $(VENV_BUILD):
 `make test` runs in debug mode so a stray invalid-builtin-arg debug log surfaces;
 `make lint` statically analyzes every file standalone (`-x` executes libraries and
 test files; `-s` lints the runners without executing them); `make commit` is the
-gate to run before committing. For a `draw.bare` canvas app, add a `screenshots`
-target that renders frames with `bare -l` and rasterizes them headless (Section 6).
+gate to run before committing.
+
+The Makefile must run on Linux, macOS, and Windows (MSYS2) — so a recipe may use
+only Make, a POSIX shell and its core utilities, git, Python, and what the build
+installs. Never add a recipe that runs a web browser (headless Chrome, for
+example), an image converter, or a command that only one operating system has:
+nothing installs or pins them, and build machines lack them. To look at a
+`draw.bare` frame, render it with `bare -l` and view it yourself (Section 6) —
+don't add a `screenshots` target that rasterizes it.
 
 ### The runtime functions you have
 
@@ -1691,9 +1703,11 @@ Note: under `-m` (Markdown text) only `markdownPrint` output is emitted —
 **nothing**. To actually see an element-model or `draw.bare` drawing from the
 CLI, use `-l` (HTML), which emits the `<svg>` / element markup. A canvas app
 that looks blank under `bare -m` is usually fine; check it with `bare -l`. To
-*see* the rendered frame, save that HTML and open it in a browser — or rasterize
-it headless (e.g. `chrome --headless --screenshot=out.png --window-size=W,H frame.html`)
-to eyeball a `draw.bare` scene without a manual click. To capture a specific
+*see* the rendered frame, save that HTML and open it in a browser — or, as a
+one-off check on your own machine, rasterize it with whatever headless browser
+it has, to eyeball a `draw.bare` scene without a manual click. Never put that
+browser in a Makefile recipe or a test: the build must run on Linux, macOS, and
+Windows with only what it installs (Section 4). To capture a specific
 frame, point `-l` at a tiny driver script that sets up the state and calls your
 draw function (parameterize which frame with `-v`).
 
