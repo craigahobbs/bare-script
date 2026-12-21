@@ -802,9 +802,6 @@ and is the standard for a new app. Recipe lines must be indented with a real
 # Dependencies installed into the build virtual environment
 TESTS_REQUIRE := bare-script
 
-# Install no release until it has been released for seven days (pip 26.1 or later applies it)
-PIP_RELEASE_AGE := env PIP_UPLOADED_PRIOR_TO=P7D PIP_ONLY_FINAL=:all:
-
 # Python virtual environment paths - "Scripts" with the Windows Python
 VENV_DIR := build/venv
 VENV_BIN := $(VENV_DIR)/bin
@@ -846,7 +843,7 @@ lint: $(VENV_BUILD)
 # View the app in a browser (MarkdownUp local server)
 .PHONY: run
 run: $(VENV_BUILD)
-	$(PIP_RELEASE_AGE) $(VENV_BIN)/pip install markdown-up
+	$(VENV_BIN)/pip install markdown-up
 	$(VENV_BIN)/markdown-up app.md
 
 
@@ -859,8 +856,8 @@ clean:
 # Build the virtual environment with the bare CLI, once
 $(VENV_BUILD):
 	mkdir -p $(VENV_DIR)
-	$(PIP_RELEASE_AGE) python3 -m venv --upgrade-deps $(VENV_DIR)
-	$(PIP_RELEASE_AGE) $(VENV_BIN)/pip install $(TESTS_REQUIRE)
+	python3 -m venv --upgrade-deps $(VENV_DIR)
+	$(VENV_BIN)/pip install $(TESTS_REQUIRE)
 	touch $@
 ```
 
