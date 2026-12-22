@@ -102,6 +102,17 @@ console.log(executeScript(script, {globals}));
 <p>This outputs:</p>
 <pre class="prettyprint source"><code>10 times 2 is 20
 </code></pre>
+<h3>Compiled Execution</h3>
+<p>Script functions that execute more than once, or that loop, are compiled to JavaScript. Where code
+generation is not allowed (a Content Security Policy without <code>unsafe-eval</code>), scripts are interpreted
+instead. The results are the same either way.</p>
+<p>To interpret a script, set the
+<a href="https://craigahobbs.github.io/bare-script/module-lib_options.html#~ExecuteScriptOptions">compile option</a>
+to <code>false</code>. For example:</p>
+<pre class="prettyprint source lang-javascript"><code>executeScript(script, {globals, 'compile': false});
+</code></pre>
+<p>A script model must not be modified after it is first executed, since its functions may already be
+compiled. Likewise, set any library function overrides in the globals before executing the script.</p>
 <h2>The BareScript Library</h2>
 <p><a href="https://craigahobbs.github.io/bare-script/library/">The BareScript Library</a>
 documents the built-in functions available to every script and the include libraries loaded with
@@ -235,6 +246,10 @@ bare -x script.bare                   # lint with execution
 function read non-URL paths from the local file system.
 <a href="https://craigahobbs.github.io/bare-script/library/#var.vGroup='system'&amp;systemfetch">systemFetch</a>
 calls with a non-URL path and a request body write the body to the path.</p>
+<p>To interpret scripts rather than <a href="#compiled-execution">compile</a> them, set the <code>BARESCRIPT_COMPILE</code>
+environment variable to <code>off</code>:</p>
+<pre class="prettyprint source"><code>BARESCRIPT_COMPILE=off bare script.bare
+</code></pre>
 <h2>MarkdownUp, a Markdown Viewer with BareScript</h2>
 <p><a href="https://craigahobbs.github.io/markdown-up/">MarkdownUp</a> is a Markdown Viewer that executes
 BareScript embedded within Markdown documents. The MarkdownUp runtime contains functions for
