@@ -21,7 +21,8 @@ Local Makefile overrides:
 
 Package-specific targets:
 
-- `make test-include` — run the `.bare` test suite under `lib/include/test/` via the `bare` CLI
+- `make test-include` — run the `.bare` test suite under `lib/include/test/` via the `bare` CLI, interpreted (with
+  coverage) and compiled
 - `make test-include TEST=<name>` — single `.bare` test. Note the asymmetry with `make test`: this is an **exact**
   test name, not a pattern (`unittest.bare` compares with `!=`), so a prefix like `testSchemaValidate` silently runs 0 tests
 - `make perf` — benchmark BareScript (JS) and JavaScript across the `perf/` test suite (mandelbrot,
@@ -29,7 +30,7 @@ Package-specific targets:
   urlEncode/urlDecode race `urlEncodeQueryString`/`urlDecodeQueryString` against schema-markdown-js's
   `encodeQueryString`/`decodeQueryString`, the closest native analog even though they differ in percent-encoding
   scheme); if `../bare-script-py` exists, its
-  `make perf` (BareScript (PyC), BareScript (Py), and Python) also runs and its data is merged into the report. Each `perf/test.*` program takes a language
+  `make perf` (BareScript (Py) and Python) also runs and its data is merged into the report. Each `perf/test.*` program takes a language
   label and an optional test name (all tests when omitted; iteration counts are tuned per test) and outputs
   `language,test,runs,timeMs` CSV rows — e.g. `node perf/test.js "JavaScript" schemaParse` or
   `bare perf/test.bare -v vLanguage "'BareScript (JS)'" -v vTest "'mandelbrot'"`
@@ -80,6 +81,89 @@ The runtime is split so the synchronous path stays free of `async`:
 - `lib/value.js` — type coercion and comparison primitives (`valueType`, `valueCompare`, `valueArgsValidate`, etc.). Argument validation is declarative via `valueArgsModel`.
 - `lib/options.js` — runtime option typedefs and the `urlFileRelative` URL resolver (platform-neutral).
 - `lib/optionsNode.js` — Node-only `fetchFn` implementations (`fetchReadOnly`, `fetchReadWrite`) and `logStdout`. The browser/embedded use case skips this file.
+
+### The compiler (`lib/runtimeCompile.js`) - JS only
+
+The compiler has no Python counterpart, so the parity rules below do not apply to it, nor to the JS-only code
+that supports it: the generated argument
+validators (`valueArgsFast`), `valueCodegen`, and the `valueParseInteger` regex array in `lib/value.js`; the
+per-regex match model
+(`regexMatchGroups`), the `*Valid` exports, and the `stringEncode` loop in `lib/library.js`; and in
+`lib/runtime.js` the shared system include models (`systemIncludeScript`), the extracted
+`executeFunctionStatement` / `executeIncludeStatement`, and `executeStatementsResume`. The compiler is also
+the one module besides `lib/runtimeAsync.js` that uses `async` / `await` - it creates the async script
+function wrapper and generates async functions - but it calls the async interpreter only through the
+functions `runtimeAsync.js` gives it (`compileAsyncRuntime`), so the sync runtime still does not import the
+async one. `lib/runtime.js` remains the reference interpreter; the compiler is a tier above it that
+generates a JavaScript function (`new Function`) for a script function's statements:
+
+- **Tiers.** `defineScriptFunction` gives a function statement's global an `(args, options)` wrapper plus a
+  direct entry point `$d(options, ...args)` that compiled call sites call without an arguments array. A
+  function is interpreted until its second call (or its first, if it loops), then compiled. The state is
+  keyed on the function *model* (a `WeakMap` per runtime - the sync runtime defines an `async` function as
+  a sync function, so the two must not share compiled code), and system include models are parsed once and
+  shared (`systemIncludeScript`), so a re-run with new globals starts compiled. A model must not be mutated
+  after it first executes.
+- **Function errors.** The interpreter catches any error but a runtime error at the function call, logs
+  it, and returns null. A direct entry point does not throw such an error: it returns the `directError`
+  value and the call site handles it, so there is no try/catch per call. The `(args, options)` wrapper
+  turns it back into a throw. An intrinsic fast path that can throw (a write to a frozen host object, a string
+  that is too long, a stack overflow) has `'throws': true` in its template, which moves it to a function per
+  call site (`compileSiteFunc`) that returns `directError` the same way. A new template that can throw needs it.
+- **Fallbacks to the interpreter**: statement coverage recording (checked on function entry, as the
+  interpreter does), a globals object whose prototype is not `Object.prototype` or null, irreducible
+  jumps (a jump into a loop), an async function containing a function or include statement, and an
+  environment that forbids `new Function` (a CSP without `unsafe-eval`).
+- **Code generation.** Locals are JavaScript variables (a definite-assignment analysis removes the
+  "unassigned local reads the global" test where it can); the parser's jumps and labels become labeled
+  blocks and loops; arithmetic trees are fused into one JavaScript expression with a single finite test
+  and an operator-at-a-time fallback; 40 library functions have inline fast paths (`intrinsicTemplates`)
+  whose failure case calls the real library function.
+- **The statement counter** is charged a run at a time (to the next label, jump, return, or function
+  call) - counting each statement measured 3-9% slower, 30% on `mandelbrot`. Passing `maxStatements` bails
+  out to the interpreter at the run's first statement, so the limit is exact, with one exception: a
+  function error that ends a function mid-run leaves the rest of that run counted.
+- **Async functions** compile to async functions: a statement that calls an async function (tested when
+  it executes) is evaluated by the async interpreter, everything else by compiled code.
+- **The `compile` option** (`ExecuteScriptOptions`): `false` interprets the script, including functions that
+  another execution has compiled. It does not apply to the embedded parser and linter, which execute with their
+  own options - `BARESCRIPT_COMPILE=off` does. These two are the documented off switches; the other
+  `BARESCRIPT_COMPILE` values are for testing the compiler.
+- **`BARESCRIPT_COMPILE`** (environment variable): `off` interprets only - the A/B baseline; `all`
+  compiles everything on first use; `force` does so even under coverage, which is how to run a test suite
+  through the compiler. A BareScript suite's test results must not change under `force` (its coverage report
+  is wrong). In `test/*.js`, four tests fail under `all` or `force` by design: the two `coverage` tests
+  (`force` only) and the two `function args model mutation` tests, which mutate a model after it executes -
+  they pass by default only because the function compiles on its second call, after the mutation. An
+  integer sets the call threshold. Any other value is ignored. `make test-include-compile`, part of
+  `make commit`, runs the include tests with `all` and coverage disabled - the other include test runs record
+  coverage, so they test only the interpreter.
+
+Known differences from the interpreter, all deliberate:
+
+- The intrinsic fast paths test `object.constructor === Object` rather than the object's prototype
+  (`Object.getPrototypeOf` is a builtin call - 36% of `schemaValidate`). They differ only for an object
+  with the object prototype further up its chain, which only a host application can create.
+- The fast paths assume the intrinsic globals are the library's. They are validated for every
+  `executeScript` and whenever a function is called with a different options object, and every
+  script-level write (`compileGlobalWrite`: top-level assignment, function definition, `systemGlobalSet`)
+  is tracked. A host application that replaces one while a script is running, or between direct function
+  calls that reuse one options object, is not.
+- An undefined value (a regex match's unmatched group) reads as null. The interpreter's `objectGet` and
+  `arrayGet` fast paths used to return it as-is, which made a local variable assigned from it read as
+  unassigned; both tiers now return null, as the library functions always did.
+- A host object's property getter that throws, read by a fast path, ends the calling function. The interpreter
+  handles it as the function call's error.
+- Any error thrown while compiling (a stack overflow on a very deep expression, an invalid model the
+  interpreter tolerates) means the function is interpreted, permanently.
+- An intrinsic call inside a fused arithmetic expression (`mathFloor(a) * 2 + b`) is fused only when the
+  expression has no other call and no global read - the fused form evaluates the operands first, which
+  would otherwise reorder calls.
+- `test/testRuntimeCompile.js` runs a corpus through both tiers and asserts identical results, logs,
+  statement counts, and errors. Add to it when changing the compiler.
+
+The compiler executes roughly a billion statements in two seconds, so a long computation reaches the
+default `maxStatements` (1e9) far sooner than it did interpreted.
 
 ### CLI
 

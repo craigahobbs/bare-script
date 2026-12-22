@@ -38,7 +38,7 @@ sync:
 
 
 # Generate the include library source module
-_test _lint _cover _doc test-include-lint test-include-markdownup test-include-run perf: lib/includeSource.js
+_test _lint _cover _doc test-include-compile test-include-lint test-include-markdownup test-include-run perf: lib/includeSource.js
 lib/includeSource.js: Makefile $(sort $(wildcard lib/include/*.bare)) | build/npm.build
 	$(NODE_SHELL) node --input-type=module -e "$$INCLUDE_SOURCE_JS" $@ $(filter %.bare,$^)
 
@@ -116,13 +116,23 @@ export INCLUDE_SOURCE_JS
 
 
 # The include-test sub-targets are independent so they run in parallel under "make -j"
-.PHONY: test-include test-include-lint test-include-markdownup test-include-run
+.PHONY: test-include test-include-compile test-include-lint test-include-markdownup test-include-run
 commit: test-include
-test-include: test-include-lint test-include-markdownup test-include-run
-test-include-lint test-include-markdownup test-include-run: build/npm.build
+test-include: test-include-compile test-include-lint test-include-markdownup test-include-run
+test-include-compile test-include-lint test-include-markdownup test-include-run: build/npm.build
 test-include-lint:
 	$(NODE_SHELL) npx bare -x -m lib/include/*.bare lib/include/test/test*.bare
 	$(NODE_SHELL) npx bare -s -m lib/include/test/runTests.bare lib/include/test/runTestsMarkdownUp.bare
+
+# Statement coverage is only recorded by the interpreter, so run the include tests again, compiled, without coverage -
+# the test runner's unittestCoverageStart call only restores the function
+TEST_INCLUDE_COMPILE := env BARESCRIPT_COMPILE=all npx bare -c 'include <unittest.bare>' \
+	-c '__barescriptCoverage = {"enabled": false}' \
+	-c 'unittestCoverageStart = systemPartial(systemGlobalSet, "unittestCoverageStart", unittestCoverageStart)'
+test-include-compile:
+	$(NODE_SHELL) $(TEST_INCLUDE_COMPILE) -m lib/include/test/runTests.bare$(if $(TEST), -v vUnittestTest "'$(TEST)'")
+	$(NODE_SHELL) $(TEST_INCLUDE_COMPILE) -v vUnittestReport true lib/include/test/runTestsMarkdownUp.bare$(if $(TEST), -v vUnittestTest "'$(TEST)'")
+
 test-include-markdownup:
 	$(NODE_SHELL) npx bare -d -v vUnittestReport true lib/include/test/runTestsMarkdownUp.bare$(if $(TEST), -v vUnittestTest "'$(TEST)'")
 test-include-run:

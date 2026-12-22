@@ -2726,6 +2726,16 @@ test('executeScript, intrinsic aliased name', () => {
 });
 
 
+test('executeScript, intrinsic aliased intrinsic name', () => {
+    // Aliasing an intrinsic to another intrinsic's name calls the aliased function
+    const script = barescriptValidateScript({'statements': [
+        {'expr': {'expr': intrFn('systemGlobalSet', intrStr('arrayGet'), {'variable': 'arrayLength'})}},
+        {'return': {'expr': intrFn('arrayGet', intrArr(5, 6, 7))}}
+    ]});
+    assert.equal(executeScript(script), 3);
+});
+
+
 test('executeScript, intrinsic systemGlobalGet', () => {
     // systemGlobalGet returns the genuine library function; calling it indirectly falls through to
     // the real function (with full argument validation).

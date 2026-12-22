@@ -80,6 +80,24 @@ This outputs:
 ```
 
 
+### Compiled Execution
+
+Script functions that execute more than once, or that loop, are compiled to JavaScript. Where code
+generation is not allowed (a Content Security Policy without `unsafe-eval`), scripts are interpreted
+instead. The results are the same either way.
+
+To interpret a script, set the
+[compile option](https://craigahobbs.github.io/bare-script/module-lib_options.html#~ExecuteScriptOptions)
+to `false`. For example:
+
+```javascript
+executeScript(script, {globals, 'compile': false});
+```
+
+A script model must not be modified after it is first executed, since its functions may already be
+compiled. Likewise, set any library function overrides in the globals before executing the script.
+
+
 ## The BareScript Library
 
 [The BareScript Library](https://craigahobbs.github.io/bare-script/library/)
@@ -253,6 +271,13 @@ bare -x script.bare                   # lint with execution
 function read non-URL paths from the local file system.
 [systemFetch](https://craigahobbs.github.io/bare-script/library/#var.vGroup='system'&systemfetch)
 calls with a non-URL path and a request body write the body to the path.
+
+To interpret scripts rather than [compile](#compiled-execution) them, set the `BARESCRIPT_COMPILE`
+environment variable to `off`:
+
+```
+BARESCRIPT_COMPILE=off bare script.bare
+```
 
 
 ## MarkdownUp, a Markdown Viewer with BareScript
