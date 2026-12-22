@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.3.2 (2026-12-21)
+
+- [ddad1d9](https://github.com/craigahobbs/bare-script/commit/ddad1d9) - compile script functions to JavaScript - 9 to 145 times faster than the interpreter on the performance tests; the compile option turns it off
+
+- [b23f63e](https://github.com/craigahobbs/bare-script/commit/b23f63e) - the library intro's debug mode link is the markdown-up README's \(the application's page is now its landing page\)
+
+- [0d253a8](https://github.com/craigahobbs/bare-script/commit/0d253a8) - the skill's makefile runs on Linux, macOS, and Windows - its venv's Scripts directory with the Windows Python, and no screenshots target that rasterizes with a browser
+
+- [46eb786](https://github.com/craigahobbs/bare-script/commit/46eb786) - the Creator's landing page says its projects are Responsibly Maintained
+
+- [9f06d0f](https://github.com/craigahobbs/bare-script/commit/9f06d0f) - the Creator's projects follow Responsible Maintenance; the skill runs the optimization and simplification loops after a meaningful change; the project follows Responsible Maintenance - the README's badge and CLAUDE.md's section; CLAUDE.md reads the build skill for dependencies, optimizing, simplifying, and releases too; the README no longer says how the project was started
+
 ## 5.3.1 (2026-12-15)
 
 - [600b310](https://github.com/craigahobbs/bare-script/commit/600b310) - lint with simple-lint - the makefile stub no longer downloads eslint.config.js, and the eslint dev dependencies are replaced with simple-esm-lint
