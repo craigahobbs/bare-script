@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.3 (2026-12-28)
+
+- [b25aa05](https://github.com/craigahobbs/bare-script/commit/b25aa05) - remove c8 - make cover uses Node's built-in test coverage \(javascript-build\); "c8 ignore" comments are "node:coverage ignore", and the tests' changes for Node's coverage
+
 ## 5.3.2 (2026-12-21)
 
 - [ddad1d9](https://github.com/craigahobbs/bare-script/commit/ddad1d9) - compile script functions to JavaScript - 9 to 145 times faster than the interpreter on the performance tests; the compile option turns it off
