@@ -26,7 +26,6 @@
         "test": "node --test"
     },
     "devDependencies": {
-        "c8": "~12.0",
         "jsdoc": "~4.0",
         "markdown-model": "~2.4",
         "schema-markdown": "~1.3",

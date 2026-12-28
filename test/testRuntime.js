@@ -655,7 +655,7 @@ test('executeScript, function error log no-debug', () => {
         throw Error('unexpected error');
     };
     const logs = [];
-    /* c8 ignore next 2 */
+    /* node:coverage ignore next 3 */
     const logFn = (message) => {
         logs.push(message);
     };
@@ -892,7 +892,7 @@ test('executeScript, include', () => {
         ]
     });
 
-    /* c8 ignore next */
+    /* node:coverage ignore next */
     const fetchFn = () => ({'ok': true, 'text': () => ''});
     const options = {fetchFn};
     assert.throws(
@@ -1059,7 +1059,7 @@ endfunction
 `;
     try {
         const logs = [];
-        /* c8 ignore next 2 */
+        /* node:coverage ignore next 3 */
         const logFn = (message) => {
             logs.push(message);
         };
@@ -1089,7 +1089,7 @@ test('executeScript, barescriptLintScript globals', () => {
             ]}}
         ]
     });
-    /* c8 ignore next 3 */
+    /* node:coverage ignore next 3 */
     // simple-lint-disable-next-line require-await
     const asyncFn = async () => true;
     const nonAsyncFn = () => true;
@@ -1758,7 +1758,7 @@ test('evaluateExpression, function async', () => {
         }
     });
 
-    /* c8 ignore next 2 */
+    /* node:coverage ignore next 2 */
     // simple-lint-disable-next-line require-await
     const options = {'globals': {'fnAsync': async () => null}};
     assert.throws(

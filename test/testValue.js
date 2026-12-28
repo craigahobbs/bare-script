@@ -85,13 +85,13 @@ test('valueString', () => {
     const d6 = new Date(900, 0, 1);
     const tzSuffix = (dt) => {
         const tzOffset = dt.getTimezoneOffset();
-        /* c8 ignore next */
+        /* node:coverage ignore next */
         const tzSign = tzOffset < 0 ? '+' : '-';
         const tzHour = Math.floor(Math.abs(tzOffset) / 60);
-        /* c8 ignore next */
+        /* node:coverage ignore next */
         const tzHourStr = String(tzHour).padStart(2, '0');
         const tzMinute = Math.abs(tzOffset) - tzHour * 60;
-        /* c8 ignore next */
+        /* node:coverage ignore next */
         const tzMinuteStr = String(tzMinute).padStart(2, '0');
         return `${tzSign}${tzHourStr}:${tzMinuteStr}`;
     };

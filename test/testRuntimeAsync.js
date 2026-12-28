@@ -763,7 +763,7 @@ test('executeScriptAsync, function error log no-debug', async () => {
         throw Error('unexpected error');
     };
     const logs = [];
-    /* c8 ignore next 2 */
+    /* node:coverage ignore next 3 */
     const logFn = (message) => {
         logs.push(message);
     };
@@ -1262,7 +1262,7 @@ test('executeScriptAsync, include system with urlFn', async () => {
     });
     systemIncludes['test.bare'] = 'a = 1';
     try {
-        /* c8 ignore next */
+        /* node:coverage ignore next */
         const options = {'globals': {}, 'urlFn': (url) => `/base/${url}`};
         assert.equal(await executeScriptAsync(script, options), null);
         assert.equal(options.globals.a, 1);
@@ -1433,7 +1433,7 @@ endfunction
         };
     };
     const logs = [];
-    /* c8 ignore next 2 */
+    /* node:coverage ignore next 3 */
     const logFn = (message) => {
         logs.push(message);
     };

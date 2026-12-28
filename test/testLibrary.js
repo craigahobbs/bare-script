@@ -847,7 +847,7 @@ test('library, arraySort', () => {
     function compareFn(args, compareOptions) {
         const [a, b] = args;
         assert.equal(compareOptions, options);
-        /* c8 ignore next */
+        /* node:coverage ignore next */
         return a < b ? 1 : (a === b ? 0 : -1);
     }
     const options = {};
@@ -4078,10 +4078,7 @@ test('library, systemFetch', async () => {
     // Invalid request model
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {}',
@@ -4093,10 +4090,7 @@ test('library, systemFetch', async () => {
     // Invalid array of request models
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([[{}]], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([[{}]], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {}',
@@ -4108,10 +4102,7 @@ test('library, systemFetch', async () => {
     // Invalid request model body
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{'url': 'test.txt', 'body': 7}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{'url': 'test.txt', 'body': 7}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {"body":7,"url":"test.txt"}',
@@ -4124,10 +4115,7 @@ test('library, systemFetch', async () => {
     logs = [];
     for (const byte of [256, -1, 1.5, 'x', null, true, Infinity, NaN]) {
         await assert.rejects(
-            async () => {
-                await scriptFunctions.systemFetch([{'url': 'test.txt', 'body': [0, byte]}], options);
-                /* c8 ignore next */
-            },
+            () => scriptFunctions.systemFetch([{'url': 'test.txt', 'body': [0, byte]}], options),
             {
                 'name': 'ValueArgsError',
                 'message': `Invalid "url" argument value, {"body":[0,${valueJSON(byte)}],"url":"test.txt"}`,
@@ -4140,10 +4128,7 @@ test('library, systemFetch', async () => {
     // Invalid request model binary
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{'url': 'test.txt', 'binary': 1}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{'url': 'test.txt', 'binary': 1}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {"binary":1,"url":"test.txt"}',
@@ -4155,10 +4140,7 @@ test('library, systemFetch', async () => {
     // Invalid request model method
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{'url': 'test.txt', 'method': 7}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{'url': 'test.txt', 'method': 7}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {"method":7,"url":"test.txt"}',
@@ -4171,10 +4153,7 @@ test('library, systemFetch', async () => {
     for (const method of ['GET', 'get', 'HEAD']) {
         logs = [];
         await assert.rejects(
-            async () => {
-                await scriptFunctions.systemFetch([{'url': 'test.txt', method, 'body': 'abc'}], options);
-                /* c8 ignore next */
-            },
+            () => scriptFunctions.systemFetch([{'url': 'test.txt', method, 'body': 'abc'}], options),
             {
                 'name': 'ValueArgsError',
                 'message': `Invalid "url" argument value, {"body":"abc","method":"${method}","url":"test.txt"}`,
@@ -4187,10 +4166,7 @@ test('library, systemFetch', async () => {
     // Invalid request model headers
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{'url': 'test.txt', 'headers': 7}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{'url': 'test.txt', 'headers': 7}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {"headers":7,"url":"test.txt"}',
@@ -4202,10 +4178,7 @@ test('library, systemFetch', async () => {
     // Invalid request model header value
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([{'url': 'test.txt', 'headers': {'HEADER': 7}}], options);
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([{'url': 'test.txt', 'headers': {'HEADER': 7}}], options),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, {"headers":{"HEADER":7},"url":"test.txt"}',
@@ -4217,10 +4190,7 @@ test('library, systemFetch', async () => {
     // Unexpected input type
     logs = [];
     await assert.rejects(
-        async () => {
-            await scriptFunctions.systemFetch([null], {logFn});
-            /* c8 ignore next */
-        },
+        () => scriptFunctions.systemFetch([null], {logFn}),
         {
             'name': 'ValueArgsError',
             'message': 'Invalid "url" argument value, null',
