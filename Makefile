@@ -19,7 +19,9 @@ $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/jsdoc.json))
 include Makefile.base
 
 
+# The command line and the performance tests are linted and covered, too
 LINT_ARGS := $(LINT_ARGS) bin/ perf/
+COVER_ARGS := $(COVER_ARGS) --test-coverage-include='bin/**' --test-coverage-include='perf/**'
 
 
 help:

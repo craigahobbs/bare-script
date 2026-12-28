@@ -16,7 +16,7 @@ This is a [javascript-build](https://github.com/craigahobbs/javascript-build#rea
 
 Local Makefile overrides:
 
-- `LINT_ARGS` — also `bin/` and `perf/`
+- `LINT_ARGS`, `COVER_ARGS` — also `bin/` and `perf/`
 - `commit` also depends on `test-include`, `test-creator`, and `test-emacs`
 
 Package-specific targets:
